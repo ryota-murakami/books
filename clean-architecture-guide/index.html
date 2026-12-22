@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clean Architecture 図解スタディガイド</title>
+<style>
+:root{
+  --bg:#f4f1ea; --paper:#fffdf8; --ink:#2b2620; --muted:#8a7f6d;
+  --accent:#b3541e; --line:#e3dccb; --code-bg:#f0ead9;
+  --blue:#2e6f8e; --green:#4a6b32;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Hiragino Sans","Yu Gothic",sans-serif;
+  background:var(--bg);color:var(--ink);line-height:1.85;font-size:15px}
+#toc{position:fixed;top:0;left:0;width:280px;height:100vh;overflow-y:auto;
+  background:#ece5d5;border-right:1px solid var(--line);padding:24px 18px;font-size:12.5px;z-index:10}
+#toc h2{font-size:15px;margin:0 0 4px;color:var(--accent)}
+#toc .sub{color:var(--muted);font-size:11px;margin:0 0 14px;line-height:1.5}
+#toc .pl{font-weight:bold;margin-top:14px;color:var(--accent);font-size:11px;letter-spacing:.08em}
+#toc ol{list-style:none;padding:0;margin:0}
+#toc li{margin:1px 0}
+#toc a{color:var(--ink);text-decoration:none;display:block;padding:3px 8px;border-radius:4px;line-height:1.45}
+#toc a:hover{background:#ded5bf}
+main{margin-left:280px;padding:40px 32px 100px;display:flex;justify-content:center}
+.book{max-width:760px;width:100%}
+section.chapter{background:var(--paper);border:1px solid var(--line);border-radius:10px;
+  padding:36px 44px;margin-bottom:40px;box-shadow:0 1px 10px rgba(0,0,0,.05)}
+section.part{text-align:center;padding:44px 20px;margin:56px 0 20px;
+  background:linear-gradient(135deg,#efe6cf,#e8dcc0);border-radius:10px;border:1px solid var(--line)}
+section.part .pn{letter-spacing:.3em;color:var(--accent);font-size:12px;margin:0}
+section.part h1{font-size:26px;margin:8px 0 0}
+section.part h1 .en{display:block;font-size:14px;color:var(--muted);font-weight:normal;font-style:italic}
+h1{font-size:22px;line-height:1.5;margin:0 0 4px}
+h1 .en{display:block;font-size:12.5px;color:var(--muted);font-weight:normal;font-style:italic;margin-top:4px}
+h1 .chno{color:var(--accent);font-size:14px;display:block;letter-spacing:.1em}
+h2{font-size:16px;margin:28px 0 10px;color:var(--blue)}
+h3{font-size:14.5px;margin:20px 0 8px}
+p{margin:0 0 12px}
+ul{margin:0 0 12px;padding-left:22px}
+li{margin:4px 0}
+.key{background:#eef3e9;border-left:4px solid var(--green);border-radius:0 8px 8px 0;
+  padding:14px 20px;margin:20px 0;font-size:14px}
+.key b{color:var(--green)}
+.warn{background:#fdf0e6;border-left:4px solid var(--accent);border-radius:0 8px 8px 0;
+  padding:14px 20px;margin:20px 0;font-size:14px}
+.warn b{color:var(--accent)}
+pre.mermaid{background:#fdfbf5;border:1px solid var(--line);border-radius:8px;
+  padding:20px;margin:22px 0 8px;text-align:center;overflow-x:auto;font-size:13px}
+.figcap{text-align:center;font-size:12px;color:var(--muted);margin:0 0 22px}
+pre{background:var(--code-bg);border:1px solid var(--line);border-radius:6px;
+  padding:12px 18px;overflow-x:auto;font-size:12.5px;line-height:1.55;
+  font-family:"SF Mono",Menlo,monospace}
+code{font-family:"SF Mono",Menlo,monospace;font-size:.9em;background:var(--code-bg);padding:1px 5px;border-radius:3px}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;margin:16px 0;font-size:13px;width:100%}
+th,td{border:1px solid var(--line);padding:6px 12px;text-align:left}
+th{background:#efe8d6}
+.hero{text-align:center;padding:70px 30px 50px}
+.hero h1{font-size:32px;border:none;padding:0}
+.hero .en{font-size:15px}
+.hero p{color:var(--muted);font-size:13.5px;margin-top:14px;line-height:1.7}
+.notice{background:#fdf0e6;border:1px solid #f0c9a8;border-radius:8px;padding:14px 20px;
+  font-size:12.5px;color:#7a4a1f;margin:24px auto;max-width:560px;text-align:left}
+#toplink{position:fixed;bottom:24px;right:24px;background:var(--accent);color:#fff;
+  border:none;border-radius:50%;width:44px;height:44px;cursor:pointer;font-size:18px;display:none;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+@media(max-width:900px){#toc{position:static;width:auto;height:auto}main{margin-left:0;padding:14px}section.chapter{padding:24px 20px}}
+@media print{#toc{display:none}main{margin:0;padding:0}section.chapter{box-shadow:none;page-break-inside:avoid}}
+</style>
+</head>
+<body>
+<nav id="toc">
+  <h2>Clean Architecture</h2>
+  <p class="sub">図解スタディガイド · Robert C. Martin<br>各章の概念を日本語で解説</p>
+  <div class="pl">はじめに</div>
+  <ol>
+    <li><a href="#intro">このガイドについて</a></li>
+    <li><a href="#front">序文・まえがきの要点</a></li>
+  </ol>
+  <div class="pl">PART I 序論</div>
+  <ol>
+    <li><a href="#ch01">1. 設計とアーキテクチャ</a></li>
+    <li><a href="#ch02">2. 2つの価値の物語</a></li>
+  </ol>
+  <div class="pl">PART II プログラミングパラダイム</div>
+  <ol>
+    <li><a href="#ch03">3. パラダイムの概要</a></li>
+    <li><a href="#ch04">4. 構造化プログラミング</a></li>
+    <li><a href="#ch05">5. オブジェクト指向</a></li>
+    <li><a href="#ch06">6. 関数型プログラミング</a></li>
+  </ol>
+  <div class="pl">PART III 設計原則 SOLID</div>
+  <ol>
+    <li><a href="#ch07">7. SRP 単一責任の原則</a></li>
+    <li><a href="#ch08">8. OCP オープン・クローズドの原則</a></li>
+    <li><a href="#ch09">9. LSP リスコフの置換原則</a></li>
+    <li><a href="#ch10">10. ISP インターフェース分離</a></li>
+    <li><a href="#ch11">11. DIP 依存関係逆転の原則</a></li>
+  </ol>
+  <div class="pl">PART IV コンポーネント原則</div>
+  <ol>
+    <li><a href="#ch12">12. コンポーネント</a></li>
+    <li><a href="#ch13">13. コンポーネントの凝集性</a></li>
+    <li><a href="#ch14">14. コンポーネントの結合</a></li>
+  </ol>
+  <div class="pl">PART V アーキテクチャ</div>
+  <ol>
+    <li><a href="#ch15">15. アーキテクチャとは</a></li>
+    <li><a href="#ch16">16. 独立性</a></li>
+    <li><a href="#ch17">17. 境界：線を引く</a></li>
+    <li><a href="#ch18">18. 境界の解剖学</a></li>
+    <li><a href="#ch19">19. ポリシーとレベル</a></li>
+    <li><a href="#ch20">20. ビジネスルール</a></li>
+    <li><a href="#ch21">21. 叫ぶアーキテクチャ</a></li>
+    <li><a href="#ch22">22. クリーンアーキテクチャ</a></li>
+    <li><a href="#ch23">23. プレゼンターとハンブル</a></li>
+    <li><a href="#ch24">24. 部分的境界</a></li>
+    <li><a href="#ch25">25. レイヤーと境界</a></li>
+    <li><a href="#ch26">26. Mainコンポーネント</a></li>
+    <li><a href="#ch27">27. サービス</a></li>
+    <li><a href="#ch28">28. テストの境界</a></li>
+    <li><a href="#ch29">29. 組み込みアーキテクチャ</a></li>
+  </ol>
+  <div class="pl">PART VI 詳細</div>
+  <ol>
+    <li><a href="#ch30">30. DBは詳細</a></li>
+    <li><a href="#ch31">31. Webは詳細</a></li>
+    <li><a href="#ch32">32. フレームワークは詳細</a></li>
+    <li><a href="#ch33">33. 事例：動画販売</a></li>
+    <li><a href="#ch34">34. 欠落した章</a></li>
+  </ol>
+  <div class="pl">付録</div>
+  <ol>
+    <li><a href="#appendix">アーキテクチャ考古学</a></li>
+    <li><a href="#allmap">全体マップ</a></li>
+  </ol>
+</nav>
+<main><div class="book">
+
+<div class="hero">
+  <h1>Clean Architecture<br><span class="en">図解スタディガイド</span></h1>
+  <p>Robert C. Martin『Clean Architecture』の全34章+付録の<br>
+  <b>概念を日本語で解説</b>する学習用ドキュメントです。<br>
+  各章の「何を言いたいか」を要点とオリジナル図解で整理しています。</p>
+  <div class="notice">
+    <b>⚠️ このガイドについて</b><br>
+    本文の翻訳ではなく、内容を自分の言葉で再構成した解説です。<br>
+    公式日本語版『達人に学ぶソフトウェアの構造と設計』(KADOKAWA・角征典訳・Kindle版 ¥3,168) の
+    併読用ガイドとしても使えます。
+  </div>
+</div>
+
+<section class="chapter" id="intro">
+<h1><span class="chno">はじめに</span>このガイドの使い方</h1>
+<p>本書は「なぜソフトウェアは変更しにくくなるのか」「どう設計すれば変更に強いか」を、
+34章にわたって積み上げていく本です。全体の流れは：</p>
+<pre class="mermaid">
+flowchart LR
+    A["PART I-II<br>なぜ設計が重要か<br>3つのパラダイム"] --> B["PART III<br>SOLID原則<br>(クラス設計の5原則)"]
+    B --> C["PART IV<br>コンポーネント原則<br>(部品化の6原則)"]
+    C --> D["PART V<br>アーキテクチャ本論<br>(境界・層・クリーンアーキテクチャ)"]
+    D --> E["PART VI<br>DB・Web・FWは詳細<br>+ 事例"]
+    style D fill:#fde8d8
+</pre>
+<p class="figcap">本書の構成：基礎 → 原則 → アーキテクチャ実践 → 応用</p>
+<ul>
+<li><b>各章の「核心」ボックス</b> … その章で最も大事な一文</li>
+<li><b>mermaid 図解</b> … 原書の重要図を再構成したオリジナル図</li>
+<li><b>「つまりこういうこと」</b> … 概念的な翻訳・要約コメント</li>
+</ul>
+</section>
+
+<section class="chapter" id="front">
+<h1>序文・まえがきの要点 <span class="en">Foreword / Preface</span></h1>
+<h2>序文(Kevlin Henney)</h2>
+<ul>
+<li>「アーキテクチャ」というメタファーは、建築と違って重力も物理法則もない。だからこそ<b>人間の規律</b>がすべてを決める</li>
+<li>ソフトウェアの構造は企業のソ連的計画経済にも、不安定なジェンガの塔にもなり得る。良い構造は意図的な決断の積み重ね</li>
+</ul>
+<h2>まえがき(Uncle Bob)</h2>
+<ul>
+<li>「書いているコードが変わらないのだから、アーキテクチャのルールはどんなシステムでも同じである」— 本書のテーゼ</li>
+<li>著者は50年の経験(組み込み〜批評システム)から「変わらないルール」を抽出した</li>
+</ul>
+</section>
+
+<section class="part"><p class="pn">PART I</p><h1>序論 <span class="en">Introduction</span></h1></section>
+
+<section class="chapter" id="ch01">
+<h1><span class="chno">第1章</span>設計とアーキテクチャとは何か? <span class="en">What Is Design and Architecture?</span></h1>
+<div class="key"><b>核心:</b>「設計」と「アーキテクチャ」に本質的な違いはない。低レベルの詳細と高レベルの構造は同じ設計の一部であり、分離できない。</div>
+<ul>
+<li>アーキテクチャ = システムの「形」。その目的は、その形に必要な<b>人員を最小化</b>し、変更を容易にすること</li>
+<li>ケーススタディ: 市場が拡大するにつれてエンジニア数は増えるのに生産量は増えない → コードがめちゃくちゃになると<b>人員生産性はゼロに近づく</b></li>
+<li>「速く進む唯一の方法は、うまく進むこと」— 品質の高いコードは開発を遅らせるのではなく速くする</li>
+<li>経営者の視点: 新機能のコストが版を重ねるごとに高騰するのは設計失敗のシグネチャ</li>
+</ul>
+<pre class="mermaid">
+xychart-beta
+    title "図1.x 設計が崩壊すると生産性はゼロへ"
+    x-axis ["開発者数↑", "コード量↑", "生産性→0"]
+    line [100, 60, 5]
+</pre>
+<p class="figcap">概念図: 乱雑な設計は人員増でも生産性を回復できない</p>
+</section>
+
+<section class="chapter" id="ch02">
+<h1><span class="chno">第2章</span>2つの価値の物語 <span class="en">A Tale of Two Values</span></h1>
+<div class="key"><b>核心:</b>ソフトウェアには「振る舞い(動く)」と「構造(変えられる)」の2つの価値があり、構造の方が重要度は高い。緊急度と重要度を混同するな。</div>
+<ul>
+<li><b>振る舞い</b>: ステークホルダーの機械がお金を生む・節約する。これは緊急だが常に最重要ではない</li>
+<li><b>アーキテクチャ(構造)</b>: ソフトウェアを「ソフト(=柔らかく変えられる)」にする価値。変更不可能なコードは価値ゼロに近づく</li>
+<li>アイゼンハワーのマトリクスで考えると、「アーキテクチャ」は常に上位2位に入る</li>
+</ul>
+<pre class="mermaid">
+flowchart TB
+    subgraph 緊急["⚡ 緊急"]
+        direction LR
+        A1["① 緊急かつ重要<br><b>振る舞い</b>"]
+        A2["② 緊急だが重要でない"]
+    end
+    subgraph 非緊急["🕐 緊急でない"]
+        direction LR
+        B1["③ 重要だが緊急でない<br><b>アーキテクチャ</b>"]
+        B2["④ 重要でも緊急でもない"]
+    end
+    緊急 ~~~ 非緊急
+</pre>
+<p class="figcap">図2.1 アイゼンハワーのマトリクス — アーキテクチャは③だが①より重要度が高い</p>
+<ul>
+<li>開発チームはアーキテクチャの重要性を<b>利害関係者に闘って伝える責任</b>がある。「動けばいい」で屈服すると将来の変更コストを支払う</li>
+</ul>
+</section>
+
+<section class="part"><p class="pn">PART II</p><h1>レンガから始める:プログラミングパラダイム <span class="en">Starting with the Bricks: Programming Paradigms</span></h1></section>
+
+<section class="chapter" id="ch03">
+<h1><span class="chno">第3章</span>パラダイムの概要 <span class="en">Paradigm Overview</span></h1>
+<div class="key"><b>核心:</b>3つのパラダイムは「何ができるか」を増やすのではなく「何をしてはいけないか」を奪う規律である。</div>
+<pre class="mermaid">
+flowchart LR
+    subgraph パラダイム["3つのパラダイム = 3つの制約"]
+        S["構造化プログラミング<br>(1968 Dijkstra)<br>直接的制御移譲への規律<br>→ goto禁止、if/while/関数"]
+        O["オブジェクト指向<br>(1966 Dahl/Nygaard)<br>間接的制御移譲への規律<br>→ ポリモーフィズム"]
+        F["関数型プログラミング<br>(1958 Lisp起源)<br>代入への規律<br>→ イミュータビリティ"]
+    end
+</pre>
+<p class="figcap">3パラダイム: 制御移譲・関数ポインタ・代入をそれぞれ制限する</p>
+<ul>
+<li>この3つ以外のパラダイムは今後も増えないだろう — 1958-1968に必要なものが出揃った</li>
+<li>パラダイムとアーキテクチャの対応: <b>ポリモーフィズム→依存関係逆転</b>、<b>イミュータビリティ→データ分離</b>、<b>構造化→アルゴリズムの基盤</b></li>
+</ul>
+</section>
+
+<section class="chapter" id="ch04">
+<h1><span class="chno">第4章</span>構造化プログラミング <span class="en">Structured Programming</span></h1>
+<div class="key"><b>核心:</b>「gotoは有害」を証明したDijkstraの革命。証明可能な制御構造(順次・選択・反復)だけであらゆるプログラムを書ける。</div>
+<ul>
+<li>BöhmとJacopini: すべてのプログラムは<b>順次・選択・反復</b>の3構造で構築できる(数学的証明済み)</li>
+<li>Dijkstraの戦略: 複雑なプログラムを証明可能な小さな単位に分解(機能分解) → 「テストはバグの存在は示せるが不在は示せない」= 数学的証明の代替としてのテスト</li>
+<li>副作用: gotoは「悪いコードの単なる症状」にすぎず、真の問題はモジュール分解の欠如</li>
+</ul>
+<pre class="mermaid">
+flowchart TD
+    P["複雑な問題"] --> S["構造化分解"]
+    S --> A["順次 Sequence<br>文1→文2→文3"]
+    S --> B["選択 Selection<br>if/else"]
+    S --> C["反復 Iteration<br>while/for"]
+    A & B & C --> T["テスト可能な単位"]
+</pre>
+<p class="figcap">機能分解: 大きな問題を証明可能な3構造の組み合わせに還元する</p>
+</section>
+
+<section class="chapter" id="ch05">
+<h1><span class="chno">第5章</span>オブジェクト指向プログラミング <span class="en">Object-Oriented Programming</span></h1>
+<div class="key"><b>核心:</b>OOの本質は「クラス・継承・カプセル化」ではなく<b>ポリモーフィズムによる関数ポインタの安全な管理</b>。これが依存関係逆転を可能にし、プラグインアーキテクチャを生む。</div>
+<ul>
+<li>カプセル化・継承はC言語でも(不完全ながら)可能だった — OO言語が<b>真に新しくしたのはポリモーフィズムだけ</b></li>
+<li>ポリモーフィズム前: 呼び出し側が呼び出される側を知る必要(コンパイル時依存) → すべての依存が制御の流れに従う</li>
+<li>ポリモーフィズム後: インターフェースを介せばソースコード依存を<b>実行時の制御の流れと逆向き</b>にできる = 依存関係逆転</li>
+</ul>
+<pre class="mermaid">
+flowchart LR
+    subgraph before["ポリモーフィズム以前"]
+        H1["上位モジュール"] -->|呼び出し+依存| L1["下位モジュール"]
+    end
+    subgraph after["ポリモーフィズム以後"]
+        H2["上位モジュール"] -->|呼び出し| I["インターフェース"]
+        L2["下位モジュール"] -.->|実装(依存は逆)| I
+    end
+</pre>
+<p class="figcap">依存関係逆転: ソースコードの依存方向を実行時の流れから切り離せる</p>
+<ul>
+<li>これにより「どんな依存でも逆転できる」→ UIやDBをビジネスルールの<b>プラグイン</b>にできる → アーキテクトは依存方向を自在に設計できる</li>
+</ul>
+</section>
+
+<section class="chapter" id="ch06">
+<h1><span class="chno">第6章</span>関数型プログラミング <span class="en">Functional Programming</span></h1>
+<div class="key"><b>核心:</b>イミュータビリティ(変更不能性)。変数は一度代入したら変わらない — 競合状態・デッドロック・並行更新問題のすべてが「可変性」から生まれる。</div>
+<ul>
+<li>並行処理のバグは<b>可変変数への並行アクセス</b>が原因 → 変数を不変にすれば消える(トレードオフ: メモリと処理コスト)</li>
+<li>実践的戦略「可変性の分離」: アプリを<b>イミュータブル部品</b>(純粋変換)と<b>ミュータブル部品</b>(状態を持つ)に分離し、後者を最小化</li>
+<li>イベントソーシング: 状態そのものではなく<b>トランザクション履歴のみ保存</b> — 完全なイミュータブル実装。CRUD の U/D を捨てて CR のみに</li>
+</ul>
+<pre class="mermaid">
+flowchart LR
+    subgraph app["アプリケーション"]
+        direction TB
+        IM["イミュータブル層<br>(大半・純粋関数)"] --> M["ミュータブル層<br>(最小限・状態管理)"]
+        M --> MEM["トランザクショナル<br>メモリで保護"]
+    end
+    subgraph es["イベントソーシング"]
+        TX["トランザクション記録<br>(追記のみ)"] --> V["読み出し時に<br>集計・再生"]
+    end
+</pre>
+<p class="figcap">可変性を最小限の領域に閉じ込め、残りは純粋変換にする</p>
+</section>
+<section class="part"><p class="pn">PART III</p><h1>設計原則 SOLID <span class="en">Design Principles</span></h1></section>
+
+<div class="key" style="margin:0 0 40px"><b>SOLID 原則の目的:</b>変更に強く・理解しやすく・多くのソフトウェアシステムの基盤として再利用できるミッドレベル構造を作ること。対象はモジュールレベル(クラスやソースファイルの集合)で、これらが後の「コンポーネント」の材料になる。</div>
+
+<section class="chapter" id="ch07">
+<h1><span class="chno">第7章</span>SRP:単一責任の原則 <span class="en">The Single-Responsibility Principle</span></h1>
+<div class="key"><b>核心:</b>モジュールは<b>ただ1つのアクター</b>(変更を要求する人やグループ)に対してのみ責任を持つ。「1つのことをする」ではなく「1つの理由で変更される」が正しい解釈。</div>
+<ul>
+<li>症状1「偶然的な重複」: 複数アクターが同じコードを共有すると、片方の変更が他方を壊す(例: 給与計算・勤怠報告・DB保存が同じEmployeeクラスに同居)</li>
+<li>症状2「マージ」: 異なる目的の変更が同じファイルで衝突し続ける</li>
+<li>解決策: メソッドを別クラスに分ける・Facadeパターンで表面的な1クラスに見せつつ内部で分離する</li>
+</ul>
+<pre class="mermaid">
+flowchart TB
+    CFO["CFO(経理)"] -->|報告ロジック| RP["ReportGenerator"]
+    COO["COO(人事)"] -->|勤怠ロジック| HR["HourTracker"]
+    CTO["CTO(技術)"] -->|永続化| DB["EmployeeRepository"]
+    RP & HR & DB -.->|薄いFacade| E["Employee<br>(データのみ)"]
+    CFO & COO & CTO -.->|"❌ SRP違反なら"| BAD["1つのクラスに全部"]
+</pre>
+<p class="figcap">アクター別にロジックを分離 — 変更理由が違うものを同居させない</p>
+</section>
+
+<section class="chapter" id="ch08">
+<h1><span class="chno">第8章</span>OCP:オープン・クローズドの原則 <span class="en">The Open-Closed Principle</span></h1>
+<div class="key"><b>核心:</b>振る舞いを拡張するには<b>既存コードを変更せず、新しいコードを追加</b>できる構造にする(Bertrand Meyer, 1988)。</div>
+<ul>
+<li>実現方法: 依存関係を<b>一方向</b>にする + 変更理由ごとにコンポーネント分割 + 変更されやすいものを抽象の背後に隠す</li>
+<li>思考実験: 財務報告を「画面表示→印刷用」に拡張する際、ビジネスロジックを一切触らずに済む設計</li>
+<li>方向制御: Interactor(最重要・最高位)← Presenter ← Controller ← View(最下位)のように、依存は重要度が高い側へ向ける</li>
+</ul>
+<pre class="mermaid">
+flowchart LR
+    subgraph 上位["高レベル(保護される側)"]
+        I["Interactor<br>(ビジネスルール)"]
+        P["Presenter"]
+    end
+    subgraph 下位["低レベル(詳細)"]
+        C["Controller"]
+        V["View"]
+    end
+    V -->|依存| C -->|依存| P -->|依存| I
+    DB["Database"] -->|依存| I
+</pre>
+<p class="figcap">図8.x 全ての依存は「より重要な側」へ向く — 新機能は下位に追加するだけ</p>
+</section>
+
+<section class="chapter" id="ch09">
+<h1><span class="chno">第9章</span>LSP:リスコフの置換原則 <span class="en">The Liskov Substitution Principle</span></h1>
+<div class="key"><b>核心:</b>S型がT型のサブタイプなら、T型のオブジェクトをS型で置き換えてもプログラムの性質が変わらない。単なる継承テクニックではなく<b>インターフェースと実装のアーキテクチャ指針</b>。</div>
+<ul>
+<li>正方形/長方形問題: `Square extends Rectangle` は直観に反して壊れる(幅を変えたら高さも変わる前提違反) — 「Is-A関係」だけでは判断できない</li>
+<li>有名な違反例: RESTの仕様違反 — 同じインターフェースなのにサービスごとに挙動が違う(サブタイプ互換性の破破壊)</li>
+<li>アーキテクチャでは「置き換え可能な設計」= インターフェースを守ることで上位モジュールが実装差を知らなくて済む</li>
+</ul>
+<pre class="mermaid">
+classDiagram
+    class License { +calcFee() }
+    class PersonalLicense { +calcFee() }
+    class BusinessLicense { +calcFee() }
+    License <|-- PersonalLicense : OK
+    License <|-- BusinessLicense : OK
+    note for License "どの実装でも<br>calcFee()が期待通り動く<br>= 置換可能"
+</pre>
+<p class="figcap">図9.x 置換可能なサブタイプ: 呼び出し側は実装差を意識しない</p>
+</section>
+
+<section class="chapter" id="ch10">
+<h1><span class="chno">第10章</span>ISP:インターフェース分離の原則 <span class="en">The Interface Segregation Principle</span></h1>
+<div class="key"><b>核心:</b>使わないものへの依存は強制的に<b>不要な再コンパイル・再デプロイ</b>を引き起こす。太ったインターフェースは分けろ。</div>
+<ul>
+<li>典型的症状: `User`クラスが`op1〜op3`全部を持つ → User1のメンテだけでUser2・3も再ビルド</li>
+<li>言語レベル: 動的言語なら気にならないが、静的言語ではインターフェース分離で明示的に防ぐ</li>
+<li>アーキテクチャレベル: S→F→D の依存で、Fが不要なDの機能に依存するとDの変更がSに波及する</li>
+</ul>
+<pre class="mermaid">
+flowchart LR
+    subgraph bad["❌ 肥満インターフェース"]
+        U1["User1"] --> OPS["OPS<br>op1, op2, op3"]
+        U2["User2"] --> OPS
+        U3["User3"] --> OPS
+    end
+    subgraph good["✓ 分離後"]
+        A1["User1"] --> I1["U1Ops"]
+        A2["User2"] --> I2["U2Ops"]
+        A3["User3"] --> I3["U3Ops"]
+    end
+</pre>
+<p class="figcap">図10.x クライアント別に小さなインターフェースへ分割</p>
+</section>
+
+<section class="chapter" id="ch11">
+<h1><span class="chno">第11章</span>DIP:依存関係逆転の原則 <span class="en">The Dependency Inversion Principle</span></h1>
+<div class="key"><b>核心:</b>最も柔軟なシステムは、ソースコードの依存が<b>具象ではなく抽象</b>だけを参照するもの。具象への依存は変化の波に直撃される。</div>
+<ul>
+<li>「安定した抽象」に依存せよ: 具象クラスは頻繁に変わる。インターフェースは変えない(変えたら実装全部を巻き込むから)</li>
+<li>具象コンポーネントは<b>1箇所に限定</b>(通常はMain)して生成し、残りは抽象ファクトリ等で作る</li>
+<li>例外: Stringのような「揮発しない具象」には頼ってよい — 変わるのは「揮発性の高い具象」だけ</li>
+</ul>
+<pre class="mermaid">
+flowchart LR
+    subgraph app["アプリケーション側(抽象)"]
+        S["Service"] --> SF["ServiceFactory<br>«interface»"]
+        S --> SI["Service<br>«interface»"]
+    end
+    subgraph impl["具象側(詳細)"]
+        CF["ConcreteFactory"] -.->|実装| SF
+        CI["ConcreteImpl"] -.->|実装| SI
+        CF -.->|生成| CI
+    end
+    S -.->|境界を越える依存は<br>抽象のみ| app
+</pre>
+<p class="figcap">図11.x 具象は境界の向こうに隔離され、依存は抽象だけを指す</p>
+</section>
+
+<section class="part"><p class="pn">PART IV</p><h1>コンポーネント原則 <span class="en">Component Principles</span></h1></section>
+
+<section class="chapter" id="ch12">
+<h1><span class="chno">第12章</span>コンポーネント <span class="en">Components</span></h1>
+<div class="key"><b>核心:</b>コンポーネント = <b>デプロイの単位</b>。DLL/JAR/gemのように独立にデプロイできる最小のまとまり。</div>
+<ul>
+<li>歴史: PDP-8時代のメモリ制約→リロケータブルコード→リンカーの発明→現在のプラグインアーキテクチャへ</li>
+<li>現代: 実行時に動的に差し込めるプラグイン(DB・UI・拡張機能)が普通になった — 但し「きれいな境界」が必要</li>
+</ul>
+</section>
+
+<section class="chapter" id="ch13">
+<h1><span class="chno">第13章</span>コンポーネントの凝集性 <span class="en">Component Cohesion</span></h1>
+<div class="key"><b>核心:</b>「どのクラスをどのコンポーネントに入れるか」を決める3原則 — それぞれが引っ張り合う三角関係をプロジェクト段階に応じてバランスする。</div>
+<ul>
+<li><b>REP</b>(再利用・リリース等価): 再利用されるものはリリースされるものと同じ粒度で。同じリリースグループのものをまとめる</li>
+<li><b>CCP</b>(共通閉鎖): 同じ理由・タイミングで変更されるクラスをまとめる(SRPのコンポーネント版)</li>
+<li><b>CRP</b>(共通再利用): 使うコンポーネントのクラスは全部使わせる — 使わないクラスへの依存を強制しない(ISPのコンポーネント版)</li>
+</ul>
+<pre class="mermaid">
+flowchart TD
+    T["コンポーネント凝集性<br>テンションバランス"]
+    T --> R1["REP<br>グループ化<br>(再利用性重視)"]
+    T --> R2["CCP<br>変更のまとめ<br>(保守性重視)"]
+    T --> R3["CRP<br>分割<br>(過剰依存の排除)"]
+    R1 -.->|"REP+CCP に寄ると"| W1["不必要なリリース<br>が多すぎる"]
+    R2 -.->|"CCP+CRP に寄ると"| W2["再利用しにくい<br>コンポーネント"]
+    R3 -.->|"REP+CRP に寄ると"| W3["変更のたびに<br>大量のコンポーネント変更"]
+</pre>
+<p class="figcap">図13.x 3原則は完全両立できない — プロジェクトの初期はCCP寄り、成熟するとREP寄りに</p>
+</section>
+
+<section class="chapter" id="ch14">
+<h1><span class="chno">第14章</span>コンポーネントの結合 <span class="en">Component Coupling</span></h1>
+<div class="key"><b>核心:</b>依存グラフに循環を作るな(ADP)。依存は安定な方向へ(SDP)。安定なものは抽象に(SAP)。この3つがコンポーネント構成の規律。</div>
+<ul>
+<li><b>ADP</b>: 翌朝症候群 — Aを直すとBが壊れ、Bを直すとAが壊れる循環。解決は「週次ビルド」→「依存方向を一方向に」</li>
+<li><b>SDP</b>: 安定度 = 変更のしにくさ。依存は<b>安定な方</b>に向ける(不安定なものに依存すると引っ張られる)</li>
+<li><b>SAP</b>: 安定なコンポーネントは抽象であるべき(具象な安定=変更不可能=苦痛のゾーン)</li>
+<li><b>メインシーケンス</b>: 安定度(I)と抽象度(A)の最適ライン。(0,1)「最大抽象で安定」~(1,0)「最大具象で不安定」</li>
+</ul>
+<pre class="mermaid">
+quadrantChart
+    title 図14.12-13 安定度×抽象度マップ
+    x-axis "安定 (I=0)" --> "不安定 (I=1)"
+    y-axis "具象 (A=0)" --> "抽象 (A=1)"
+    "苦痛のゾーン": [0.1, 0.1]
+    "無用のゾーン": [0.9, 0.9]
+    "Main Sequence": [0.5, 0.5]
+</pre>
+<p class="figcap">理想は(0,1)〜(1,0)を結ぶ「メインシーケンス」上 — 隅の2つは病気の兆候</p>
+</section>
+<section class="part"><p class="pn">PART V</p><h1>アーキテクチャ <span class="en">Architecture</span></h1></section>
+
+<section class="chapter" id="ch15">
+<h1><span class="chno">第15章</span>アーキテクチャとは何か? <span class="en">What Is Architecture?</span></h1>
+<div class="key"><b>核心:</b>アーキテクチャの目的は「システムを正しく動かす」ではなく、<b>開発・デプロイ・運用・保守を最小コストで行える形を作る</b>こと。形が正しければ正しい動作は後から付いてくる。</div>
+<ul>
+<li>アーキテクトはコードを書き続けるべき — 現場の問題を実感しなければ設計は空想になる</li>
+<li>良いアーキテクチャの最終指標: <b>必要な人員数</b>。開発・デプロイ・運用・保守すべてのコストを構造で下げる</li>
+<li>「動くこと」は価値だが「変えられること」は別の価値 — 後者がアーキテクチャの仕事</li>
+<li>具体例: 100K req/s を捌くWebサーバの設計でも、変更が難しければ悪い設計。逆に遅くても変更しやすければ良い設計の余地がある</li>
+</ul>
+<pre class="mermaid">
+flowchart TD
+    A["アーキテクチャの目的"] --> D["開発を楽に"]
+    A --> DP["デプロイを楽に"]
+    A --> O["運用を楽に"]
+    A --> M["保守を楽に"]
+    D & DP & O & M --> C["必要人員の最小化"]
+    C --> S["システムの長寿"]
+    style C fill:#fde8d8
+</pre>
+<p class="figcap">コスト最小化 → システムが長く生きる = アーキテクチャの真価</p>
+</section>
+
+<section class="chapter" id="ch16">
+<h1><span class="chno">第16章</span>独立性 <span class="en">Independence</span></h1>
+<div class="key"><b>核心:</b>良いアーキテクチャは4つの独立性を支える: <b>ユースケース・運用・開発・デプロイ</b>。このためにシステムを層に分ける。</div>
+<ul>
+<li><b>ユースケース</b>: 各ユースケースが独立して見える(UIが「叫ぶ」構造)</li>
+<li><b>運用</b>: 性能要件ごとに配置・スケールを変えられる(同期/非同期・単一/複数スレッド等)</li>
+<li><b>開発</b>: チームが独立して作業できる(コンポーネント分割=チーム分割)</li>
+<li><b>デプロイ</b>: 部分だけを交換・リリースできる</li>
+</ul>
+<pre class="mermaid">
+flowchart TB
+    subgraph 分離["独立を保つために層を分ける"]
+        direction LR
+        UI["UI層"] -.-> UC["ユースケース層"] -.-> BR["ビジネスルール層"]
+        DB["DB層"] -.-> BR
+    end
+    subgraph modes["各層の実行モード選択肢"]
+        M1["モノリス(1プロセス)"] ~~~ M2["複数プロセス"] ~~~ M3["分散サービス"]
+    end
+</pre>
+<p class="figcap">層ごとの独立性 → 実行形態もプロジェクト成熟度に応じて選べる</p>
+<ul>
+<li>「選択肢を開いたままにする」— 初期はモノリス、後でサービス化できる構造にしておく</li>
+</ul>
+</section>
+
+<section class="chapter" id="ch17">
+<h1><span class="chno">第17章</span>境界:線を引く <span class="en">Boundaries: Drawing Lines</span></h1>
+<div class="key"><b>核心:</b>アーキテクチャとは「どこに線を引くか」+「いつ・どう引くか」の決定の集積。<b>関係ないもの同士を線で分ける</b>のが目的。</div>
+<ul>
+<li>線を引く基準: <b>変更のタイミングが違うもの</b>を分ける(ビジネスルール↔DB、UI↔ロジック)</li>
+<li>線は「いつ引くか」も重要 — 早く引くと<b>コストの高い抽象</b>を維持し続ける必要がある。遅すぎると分離できなくなる</li>
+<li>FitNesseの例: テスト実行部分とWiki部分を分離してリリースが独立に</li>
+<li>プレミアムな線を引く相手 = <b>ビジネスルールから最も遠い詳細</b>(DB・UI・外部サービス・テスト)</li>
+</ul>
+<pre class="mermaid">
+flowchart LR
+    subgraph core["守るべき核心"]
+        BR["ビジネスルール<br>(アプリの本質)"]
+    end
+    subgraph details["外側(詳細)"]
+        UI["UI"]:::det
+        DB["DB"]:::det
+        EXT["外部サービス"]:::det
+        T["テスト"]:::det
+    end
+    UI -.->|"境界線"| BR
+    DB -.->|"境界線"| BR
+    EXT -.->|"境界線"| BR
+    T -.->|"境界線"| BR
+    classDef det fill:#f0e6d2
+</pre>
+<p class="figcap">核心と詳細の間に線を引く — 詳細は変わっても核心に影響しない</p>
+</section>
+
+<section class="chapter" id="ch18">
+<h1><span class="chno">第18章</span>境界の解剖学 <span class="en">Boundary Anatomy</span></h1>
+<div class="key"><b>核心:</b>境界を越える通信は<b>抽象の中に入れ替える</b> — 上位側が持つインターフェースを下位が実装し、具象への依存は発生させない。</div>
+<ul>
+<li>単一プロセス内: 関数呼び出しが境界越え。ポリモーフィズムで依存を逆転</li>
+<li>分散システム: 通信越しの境界も同じ原理 — 境界を越えるのは「シンプルなデータ構造(DTO)」のみ</li>
+<li>どちらも「依存は内側だけ」「外側の詳細に依存しない」ルールは同じ</li>
+</ul>
+<pre class="mermaid">
+flowchart LR
+    subgraph high["上位(重要側)"]
+        C["Client"] --> API["ServiceAPI<br>«interface»"]
+    end
+    subgraph low["下位(詳細側)"]
+        Impl["ServiceImpl"] -.->|実装| API
+    end
+    C -.->|"呼び出し"| Impl
+    Impl -.->|"依存(逆転)"| API
+</pre>
+<p class="figcap">図18.x 境界越え: 呼び出しは上位→下位だが依存は下位→抽象へ逆転</p>
+</section>
+
+<section class="chapter" id="ch19">
+<h1><span class="chno">第19章</span>ポリシーとレベル <span class="en">Policy and Level</span></h1>
+<div class="key"><b>核心:</b>レベル = <b>入力/出力からの距離</b>。I/Oに近いものは下位レベル、遠いもの=抽象的なポリシーは上位レベル。依存は「レベルが高い方」へ向ける。</div>
+<ul>
+<li>同じ「暗号化ポリシー」でも、翻訳ルール(高位)と文字コード(低位)は別レベル</li>
+<li>ソースコード依存の方向 = レベルの階階層に従う → 「下位の変更が上位に波及しない」</li>
+<li>この章が示す: 「ポリシー」の粒度に応じてレベル分けし、変更の影響範囲を設計する</li>
+</ul>
+<pre class="mermaid">
+flowchart BT
+    LOW["I/O・最下位<br>(文字変換・デバイス)"] --> MID["中位レベル<br>(フロー制御)"] --> HIGH["上位ポリシー<br>(暗号化規則・業務ルール)"]
+    style HIGH fill:#fde8d8
+</pre>
+<p class="figcap">依存は上向きのみ — 下位の詳細変更は上位に到達しない</p>
+</section>
+
+<section class="chapter" id="ch20">
+<h1><span class="chno">第20章</span>ビジネスルール <span class="en">Business Rules</span></h1>
+<div class="key"><b>核心:</b>ビジネスルール = アプリがなくても存在する<b>本質的なルール</b>(エンティティ) + アプリ固有の<b>ユースケース</b>の2層に分ける。</div>
+<ul>
+<li><b>エンティティ(Entity)</b>: 企業レベルで不変のビジネスルール(例: 金利計算)。DBにもUIにも依存しない純粋なオブジェクト</li>
+<li><b>ユースケース</b>: アプリケーション固有の自動化ルール(例: ローン申請の流れ)。エンティティを使い、入出力データを定義する</li>
+<li>リクエスト/レスポンスモデルは<b>依存のないデータ構造</b> — エンティティやDBスキーマを漏らしてはいけない</li>
+<li>例: Loanはエンティティ。「顧客が新規融資を申請する」はユースケース</li>
+</ul>
+<pre class="mermaid">
+flowchart LR
+    UC["ユースケース<br>(アプリ固有)"] --> E["エンティティ<br>(事業本質・純粋)"]
+    UC -.->|"入力/出力は<br>独立したデータ構造"| REQ["Request/Response<br>モデル"]
+    style E fill:#fde8d8
+</pre>
+<p class="figcap">ユースケースはエンティティに依存し、入出力は独立した構造を持つ</p>
+</section>
+
+<section class="chapter" id="ch21">
+<h1><span class="chno">第21章</span>叫ぶアーキテクチャ <span class="en">Screaming Architecture</span></h1>
+<div class="key"><b>核心:</b>アーキテクチャは<b>「このシステムは何をするか」を叫ぶべき</b>で、使ってるフレームワークを叫ぶべきではない。設計図が「ヘルスケアシステム」と読めるか?</div>
+<ul>
+<li>図書館の設計図を見れば図書館と分かる — ソフトウェア構造も同様にユースケース中心であるべき</li>
+<li>「Spring/RailsのWebアプリ」ではなく「在庫管理システム」が読み取れる構造に</li>
+<li>フレームワークは道具。ユースケースを中心に組み立て、フレームワークを外側に追いやる</li>
+</ul>
+</section>
+
+<section class="chapter" id="ch22">
+<h1><span class="chno">第22章</span>クリーンアーキテクチャ <span class="en">The Clean Architecture</span></h1>
+<div class="key"><b>核心:</b>同心円4層 + <b>依存関係ルール「ソースコード依存は内側のみを指す」</b>。外側の詳細が内側のルールに影響しない構造。</div>
+<ul>
+<li>祖先: Hexagonal Architecture(Ports&Adapters), DCI, BCE — すべて「内側に向かう依存」の同じアイデア</li>
+<li>内→外: <b>Entities</b>(企業ルール) → <b>Use Cases</b>(アプリルール) → <b>Interface Adapters</b>(Presenter/Gateway) → <b>Frameworks & Drivers</b>(UI/DB/Web)</li>
+<li>外から内への呼び出しは「依存関係逆転」で実現 — 内側がインターフェースを定義し外側が実装</li>
+<li>境界を越えるデータは<b>独立したDTO</b>のみ — EntityやDB行を流してはいけない</li>
+</ul>
+<pre class="mermaid">
+flowchart TD
+    subgraph FD["Frameworks & Drivers(最外)"]
+        direction LR
+        UI["UI / Web"]
+        DB["DB / Devices"]
+        EXT["External I/F"]
+    end
+    subgraph IA["Interface Adapters"]
+        direction LR
+        P["Presenters"]
+        G["Gateways"]
+        C2["Controllers"]
+    end
+    subgraph UC2["Use Cases"]
+        direction LR
+        UCI["Interactor"]
+        UCI2["Input/Output Port"]
+    end
+    subgraph EN["Entities(核心)"]
+        E["Enterprise<br>Business Rules"]
+    end
+    UI -->|呼び出し| C2
+    C2 -->|依存内側| UCI
+    P -->|依存内側| UCI2
+    G -->|依存内側| UCI
+    UCI -->|依存内側| E
+    style EN fill:#fde8d8
+    style UC2 fill:#f5ecd7
+    style IA fill:#f0e6d2
+</pre>
+<p class="figcap">図22.1 クリーンアーキテクチャ — 矢印は全て内側。外→内の呼び出しはインターフェースで逆転</p>
+</section>
+
+<section class="chapter" id="ch23">
+<h1><span class="chno">第23章</span>プレゼンターとハンブルオブジェクト <span class="en">Presenters and Humble Objects</span></h1>
+<div class="key"><b>核心:</b>テストしにくい振る舞いを「ハンブル(謙虚)オブジェクト」に薄く切り出し、ロジックはテストしやすいプレゼンターに集約する。</div>
+<ul>
+<li><b>ハンブルオブジェクト</b>: 画面描画・DB書き込みなどテスト困難な部分 — ロジックを持たず受け取ったデータをそのまま渡すだけ</li>
+<li><b>プレゼンター</b>: ViewModelを作るテスト可能な部品 — 画面に出る全ての値を文字列に変換まで済ませる</li>
+<li>Viewは「ただ描画する」だけ — 計算は全てプレゼンターが行う</li>
+<li>同じパターンがゲートウェイ(DB操作)やサービスリスナーにも適用できる</li>
+</ul>
+<pre class="mermaid">
+flowchart LR
+    UC["UseCaseInteractor"] -->|DTO| P["Presenter<br>(テスト容易・ロジック集中)"]
+    P -->|"ViewModel<br>(全て文字列化済み)"| V["View<br>(ハンブル・描画のみ)"]
+    V -.->|画面へ| USER["ユーザー"]
+</pre>
+<p class="figcap">Viewはハンブルに薄く — ロジックはプレゼンター側でテスト可能に</p>
+</section>
+
+<section class="chapter" id="ch24">
+<h1><span class="chno">第24章</span>部分的境界 <span class="en">Partial Boundaries</span></h1>
+<div class="key"><b>核心:</b>完全な境界(インターフェース+逆転+別コンポーネント)は作成も維持も高コスト。<b>将来必要になる境界は安く予約</b>できる。</div>
+<ul>
+<li>戦略1「最後のステップを省略」: 分離コンポーネント化は行わず、インターフェースだけ先に切る(完全境界への布石)</li>
+<li>戦略2「一方向境界」: Strategyパターン — クライアント向けの「入力」境界のみ逆転、逆方向は具象参照のまま(将来の退行リスクは許容)</li>
+<li>戦略3「ファサード」: 全サービスに対する1つの依存だけを与え、内部は自由参照 — 一番安いが逆依存の侵入を防げない</li>
+</ul>
+<pre class="mermaid">
+flowchart LR
+    subgraph s1["Strategy(一方向)"]
+        C["Client"] --> B["ServiceBoundary «I»"]
+        S["ServiceImpl"] -.->|実装| B
+        B -.->|"侵入可(破線)"| C
+    end
+    subgraph s2["Facade(最安)"]
+        F["Facade"] --> A["S1"] & B2["S2"] & D["S3"]
+    end
+</pre>
+<p class="figcap">境界のコストを将来必要度に応じて選ぶ — 全部に完全境界は過剰投資</p>
+</section>
+
+<section class="chapter" id="ch25">
+<h1><span class="chno">第25章</span>レイヤーと境界 <span class="en">Layers and Boundaries</span></h1>
+<div class="key"><b>核心:</b>簡単そうなアプリ(例:Hunt the Wumpus)でも境界は無数に存在する。設計とは「どこに線を引くか+引くコストをいつ払うか」の選択。</div>
+<ul>
+<li>文字冒険ゲームでも UI言語化・テキスト配信・ゲーム状態・ルールは別層に分かれる</li>
+<li>言語化層・配信層を分離すれば多言語・マルチチャネル化・マイクロサービス化に対応できる</li>
+<li>「仮想的に分離しておく」→ 実際に必要になった時だけ完全分離する</li>
+</ul>
+<pre class="mermaid">
+flowchart TB
+    UI["言語化UI層<br>(English/Japanese等)"] --> TX["TextDelivery層<br>(Console/Web/IRC等)"] --> GR["GameRules層<br>(核心・最上位)"]
+    style GR fill:#fde8d8
+</pre>
+<p class="figcap">依存は上位のGameRulesへ向かう — 交換可能な層構造</p>
+</section>
+
+<section class="chapter" id="ch26">
+<h1><span class="chno">第26章</span>Mainコンポーネント <span class="en">The Main Component</span></h1>
+<div class="key"><b>核心:</b>Main = 最も詳細な「最低レベルのポリシー」。初期化・依存注入・設定読み込みだけを行う、<b>アプリの「汚れ役」専門プラグイン</b>。</div>
+<ul>
+<li>Mainは唯一「具象に全部依存してよい」場所 — 他のコンポーネントを生成し、依存を注入し、制御を上位に渡す</li>
+<li>複数のMain(開発用・本番用・国別)を用意できる = Main自体がプラグイン</li>
+<li>依存関係を手で構築するのはMainだけの役目 — DIフレームワークの使用もここに閉じ込める</li>
+</ul>
+<pre class="mermaid">
+flowchart BT
+    MAIN["Main(詳細・DI・生成)"] -->|"生成して渡す"| APP["上位コンポーネント群<br>(抽象のみ依存)"]
+    style MAIN fill:#f0e6d2
+</pre>
+<p class="figcap">Mainが最下位で全配線を担当 → 上位は具象を知らない</p>
+</section>
+
+<section class="chapter" id="ch27">
+<h1><span class="chno">第27章</span>サービス:大きなものと小さなもの <span class="en">Services: Great and Small</span></h1>
+<div class="key"><b>核心:</b>サービス指向・マイクロサービスは<b>アーキテクチャではなく詳細</b>。サービス間に線がないと「スケールだけで分離されていないモノリス」になる。</div>
+<ul>
+<li>誤謬1「分離の誤謬」: サービス化しても共有データ(子猫問題 — タクシーに子猫を積めるか?)で結合が残る</li>
+<li>誤謬2「開発・デプロイ独立の誤謬」: サービス間の契約変更は結局連携が必要</li>
+<li>オブジェクトが救援: サービス内部をコンポーネント化し、依存方向を制御すれば良い(サービス≠アーキテクチャ)</li>
+<li>横断的関心事(認証・ログ)はAspect指向等でサービスを貫いて扱う</li>
+</ul>
+<pre class="mermaid">
+flowchart LR
+    subgraph svc["サービスA"]
+        SA["コンポーネントA1"] --> SA2["コンポーネントA2"]
+    end
+    subgraph svc2["サービスB"]
+        SB["コンポーネントB1"] --> SB2["コンポーネントB2"]
+    end
+    SA2 -.->|"境界を越えるには<br>抽象+契約のみ"| SB
+</pre>
+<p class="figcap">サービス間でも内部でも「境界+依存逆転」のルールは同じ</p>
+</section>
+
+<section class="chapter" id="ch28">
+<h1><span class="chno">第28章</span>テストの境界 <span class="en">The Test Boundary</span></h1>
+<div class="key"><b>核心:</b>テストは<b>システムの最外周のコンポーネント</b>。設計の一部であり、GUIを通らない「テスト専用API」を設計して振る舞いの独立性を確保する。</div>
+<ul>
+<li>脆弱なテスト問題: UIを通るテストはUI変更で壊れる → テスト専用の構造を持つAPIを作る</li>
+<li>テスト専用APIはセキュリティ上のリスク → 別デプロイ可能な独立コンポーネントとして隔離する</li>
+<li>構造的結合を減らす = テストがシステムの内部構造を知らない形にする</li>
+</ul>
+<pre class="mermaid">
+flowchart LR
+    T["Tests<br>(最外周)"] -->|"テスト専用API経由のみ"| API["TestAPI"]
+    API --> CORE["システム内部"]
+    T -.->|"❌UI経由は脆弱"| UI["実UI"]
+</pre>
+<p class="figcap">テストは専用APIを通る別コンポーネント — UI変更に耐える</p>
+</section>
+
+<section class="chapter" id="ch29">
+<h1><span class="chno">第29章</span>クリーンな組み込みアーキテクチャ <span class="en">Clean Embedded Architecture</span></h1>
+<div class="key"><b>核心:</b>「ファームウェア ≠ ソフトウェア」— デバイスに直接書き込むコードをハードウェア抽象層(HAL)とOS抽象層(OSAL)で分離すれば、ターゲット外でもテスト・開発できる。</div>
+<ul>
+<li>ファームウェア = ハードウェア直結で変更困難な層。ソフトウェアは上位層。境界を引かないと全部ファームウェア化する</li>
+<li><b>HAL</b>: ハードウェア詳細を吸収。「App-titudeテスト」— 同じコードを別デバイスでもテストできるか?</li>
+<li><b>OSAL</b>: OS依存も同様に抽象化(RTOSの機能有無を想定しない)</li>
+<li>DRY: 「型に縛られない設計」— C の <code>stdint.h</code> で幅を抽象化する例など</li>
+</ul>
+<pre class="mermaid">
+flowchart BT
+    SW["ソフトウェア<br>(ビジネスロジック)"] --> OSAL["OSAL<br>(OS抽象層)"] --> HAL["HAL<br>(HW抽象層)"] --> FW["ファームウェア/ハードウェア"]
+    style SW fill:#fde8d8
+</pre>
+<p class="figcap">層を下るほど交換可能・テスト困難 — 上位層は全て抽象にのみ依存</p>
+</section>
+<section class="part"><p class="pn">PART VI</p><h1>詳細 <span class="en">Details</span></h1></section>
+
+<section class="chapter" id="ch30">
+<h1><span class="chno">第30章</span>データベースは詳細 <span class="en">The Database Is a Detail</span></h1>
+<div class="key"><b>核心:</b>DB は「ディスクとRAMの間でデータを移す仕組み」にすぎない — ビジネスルールは「データがどう保存されるか」を知るべきではない。</div>
+<ul>
+<li>リレーショナルDBは優れた技術だが、それはアーキテクチャの<b>低レベルの実装詳細</b> — 円の外側に置くべきもの</li>
+<li>「データモデル」はアーキテクチャ的に重要だが、DBスキーマ・クエリ言語・テーブル構造は詳細</li>
+<li>歴史: DBは「磁気ディスク→RAMへの移送機構」として誕生。テープ→ディスク→RDB→NoSQLと進化したが役割は同じ</li>
+<li>Uncle Bobの失敗談: RDBMSが当たり前になる前、フラットファイルで十分だったシステムに高価なDBを売り込もうとして敗北</li>
+</ul>
+<pre class="mermaid">
+flowchart LR
+    BR["ビジネスルール"] -->|"必要なデータだけ"| G["Gateway «I»"]
+    G -.->|実装| DBG["DB Gateway<br>(実装)"]
+    DBG -->|"SQL"| DB[(RDBMS)]
+    style BR fill:#fde8d8
+</pre>
+<p class="figcap">DBはGatewayの背後 — ビジネスルールはDBの存在を知らない</p>
+</section>
+
+<section class="chapter" id="ch31">
+<h1><span class="chno">第31章</span>Webは詳細 <span class="en">The Web Is a Detail</span></h1>
+<div class="key"><b>核心:</b>WebはGUIの1形態にすぎない I/Oデバイス。歴史的な「集中↔分散」の振り子に振り回されず、<b>UIの背後にビジネスルールを守れ</b>。</div>
+<ul>
+<li>歴史: メインフレーム集中 → PC分散 → Web集中 → モバイル分散… と振り子が揺れ続けている</li>
+<li>Webの振り子に備える方法: ビジネスロジックをUIから切り離す → 次の波が来てもUIだけ交換すればよい</li>
+<li>著者の2つの逸話: Q社(全てをサーバ集中→後でクライアント処理を追加する羽目に)とA社(GUI専有でロジック再利用不能)</li>
+</ul>
+<pre class="mermaid">
+xychart-beta
+    title "図31.1 集中↔分散の振り子"
+    x-axis ["メインフレーム", "ミニコン", "PC", "Web", "モバイル", "次の波"]
+    line [1, 0, 0, 1, 0, 0.5]
+</pre>
+<p class="figcap">振り子に左右されないためにUI層を薄く保つ</p>
+</section>
+
+<section class="chapter" id="ch32">
+<h1><span class="chno">第32章</span>フレームワークは詳細 <span class="en">Frameworks Are Details</span></h1>
+<div class="key"><b>核心:</b>フレームワークとの関係は<b>非対称な結婚</b> — 自分がフレームワークに尽くしても、フレームワークは自分に尽くしてくれない。</div>
+<ul>
+<li>フレームワーク作者は「自分の問題」を解くために作った — ユーザーの問題ではない</li>
+<li>リスク: フレームワークが要求する構造(その規約)に設計が引っ張られる / アップグレードで互換が壊れる / 新しい良い技術に乗り換えられない</li>
+<li>対策: フレームワークを<b>外側の円の詳細</b>として扱い、ビジネスルールから距離を取る。結婚しない — 適切な距離の交際に留める</li>
+<li>Springの例: `@Autowired`がビジネスオブジェクトに散らばるとフレームワークに侵入される</li>
+</ul>
+<pre class="mermaid">
+flowchart LR
+    YOU["あなたのコード"] -->|"全力で結婚(依存)"| FW["フレームワーク"]
+    FW -.->|"義理はない"| X["フレームワークは<br>あなたを顧みない"]
+    style FW fill:#f5d5d5
+</pre>
+<p class="figcap">フレームワークと「適切な距離」を保つ — 核心には進入させない</p>
+</section>
+
+<section class="chapter" id="ch33">
+<h1><span class="chno">第33章</span>ケーススタディ:動画販売 <span class="en">Case Study: Video Sales</span></h1>
+<div class="key"><b>核心:</b>ここまでの原則を実践で適用する例 — アクター分析→ユースケース洗い出し→コンポーネント分割のデモ。</div>
+<ul>
+<li>4つのアクター: 購入者・閲覧者・動画投稿者・管理者 — アクターが増えると分割軸が増える</li>
+<li>ユースケース抽象化: 「動画を買う」は「購入」の具体化 — 上位レベルのユースケースを先に見つける</li>
+<li>コンポーネント分割: Views(画面別)・Presenters・Interactors・Controllers・Utilities を別々に</li>
+<li>依存方向: Interactorが最上位(上位ポリシー)で、View/DB方向は外側</li>
+</ul>
+<pre class="mermaid">
+flowchart LR
+    subgraph actors["4アクター"]
+        A1["購入者"] --> V1["購入View"]
+        A2["閲覧者"] --> V2["閲覧View"]
+        A3["投稿者"] --> V3["投稿View"]
+        A4["管理者"] --> V4["管理View"]
+    end
+    V1 & V2 & V3 & V4 --> P["Presenters"] --> I["Interactors"] --> C["Controllers"]
+    style I fill:#fde8d8
+</pre>
+<p class="figcap">図33.2 アクター別View→Presenter→Interactor — 全ての矢印は内側へ</p>
+</section>
+
+<section class="chapter" id="ch34">
+<h1><span class="chno">第34章</span>欠落した章 <span class="en">The Missing Chapter (Simon Brown)</span></h1>
+<div class="key"><b>核心:</b>コードの「組織化(パッケージ分け)」と「カプセル化(可視性制御)」を混同するな — 4つのアプローチを比較。</div>
+<ul>
+<li><b>Package by Layer</b>(層別): web/business/data — 技術的に横に分ける。よくある失敗: 「層を横断する緩い参照」が侵入する</li>
+<li><b>Package by Feature</b>(機能別): orders/… — 機能ごとに切る。一機能をまとめて見れるが、関連機能の横断依存は残る</li>
+<li><b>Ports & Adapters</b>: core/infrastructure — ドメインを核心に、外部との接続を別パッケージに</li>
+<li><b>Package by Component</b>(著者推奨): 「コンポーネント=ドメイン集約」を1パッケージに。外部からは公開APIのみ使用(他のコードは package-private や module で封じる)</li>
+<li>「組織的な命名(フォルダ分け)」と「言語レベルのカプセル化(private等)」は別物 — どちらも意識する</li>
+<li>C4モデルによる可視化も紹介</li>
+</ul>
+<pre class="mermaid">
+flowchart TD
+    subgraph L["❌ Package by Layer"]
+        W["web/"] ~~~ B["business/"] ~~~ D["data/"]
+        W -.->|"緩い参照可"| B
+        B -.-> D
+    end
+    subgraph C["✓ Package by Component"]
+        CO["OrdersComponent<br>公開APIのみ"] -.->|"内部実装は<br>private"| COI["内部コード<br>(外部から見えない)"]
+    end
+</pre>
+<p class="figcap">「フォルダの整理」は「可視性の制御」の代わりにならない</p>
+</section>
+
+<section class="part"><p class="pn">付録 PART VII</p><h1>アーキテクチャ考古学 <span class="en">Architecture Archaeology</span></h1></section>
+
+<section class="chapter" id="appendix">
+<h1>付録:アーキテクチャ考古学 <span class="en">Architecture Archaeology</span></h1>
+<p>Uncle Bobの50年の経験を振り返る長い歴史章。組合会計システムから4-TELサービス、ディスパッチシステム、C言語の祖父プログラム、Boss pU iter 400…まで、各プロジェクトで学んだ教訓を語る。</p>
+<ul>
+<li>繰り返し出てくる教訓: 「小さなルールの違反が蓄積してアーキテクチャが壊れる」/「境界を引く決断はその都度のもの」/「動くコードと設計は別のスキル」</li>
+<li>各エピソードがそれぞれ本書の原則の生い立ちになっている — 原則が「体験から来ている」ことを実感できる章</li>
+</ul>
+</section>
+
+<section class="chapter" id="allmap">
+<h1>全体マップ <span class="en">The Whole Picture</span></h1>
+<p>本書の全概念を1枚で俯瞰:</p>
+<pre class="mermaid">
+flowchart TD
+    subgraph WHY["なぜ(PART I-II)"]
+        V1["2つの価値<br>振る舞い vs 構造"]
+        V2["3パラダイム<br>構造化/OO/関数型"]
+    end
+    subgraph HOW1["クラス設計(PART III)"]
+        S["SRP 単一責任"] & O["OCP 開放閉鎖"] & L["LSP リスコフ"] & I["ISP 分離"] & D2["DIP 依存逆転"]
+    end
+    subgraph HOW2["コンポーネント化(PART IV)"]
+        C1["凝集: REP/CCP/CRP"] & C2["結合: ADP/SDP/SAP"]
+    end
+    subgraph WHAT["アーキテクチャ(PART V)"]
+        B["境界を引く"] --> L2["層とレベル"]
+        L2 --> R["依存関係ルール<br>(内側のみ)"]
+        R --> CA["クリーンアーキテクチャ<br>4層の同心円"]
+        CA --> H["ハンブル/<br>部分境界/<br>テスト"]
+    end
+    subgraph DET["詳細(PART VI)"]
+        D3["DBは詳細"] & W2["Webは詳細"] & F2["FWは詳細"]
+    end
+    WHY --> HOW1 --> HOW2 --> WHAT --> DET
+    style CA fill:#fde8d8
+</pre>
+<p class="figcap">理由 → 原則 → 構造 → 詳細排除 — すべてが「変更可能なシステム」のために</p>
+<div class="key"><b>最終メッセージ:</b>「アーキテクチャのルールはどれも同じである」— 変わらない規律を意図的に適用し続けること。</div>
+</section>
+
+</div></main>
+<button id="toplink" onclick="scrollTo({top:0,behavior:'smooth'})">↑</button>
+<script>
+addEventListener('scroll',()=>{document.getElementById('toplink').style.display=scrollY>800?'block':'none'});
+</script>
+<script type="module">
+import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+mermaid.initialize({startOnLoad:true,theme:'neutral',fontFamily:'Hiragino Sans',securityLevel:'loose'});
+</script>
+</body>
+</html>
